@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Aday Eşleştirme Motoru{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<header class="bg-white border-b border-slate-200">
+  <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
+    <a href="/" class="flex items-baseline gap-3">
+      <span class="text-lg font-semibold text-slate-900">Aday Eşleştirme Motoru</span>
+      <span class="text-xs text-slate-400">demo</span>
+    </a>
+
+    <div class="flex items-center gap-3 text-xs">
+      <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+        Veri saklanmıyor
+      </span>
+      {% if badge %}
+        {% if badge.ready %}
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+            Kaynak: {{ badge.name }}
+          </span>
+        {% else %}
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+            Kaynak bağlı değil
+          </span>
+        {% endif %}
+      {% endif %}
+      <a href="/docs" class="text-slate-500 hover:text-slate-900 underline">API</a>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-6 py-8">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="max-w-6xl mx-auto px-6 py-10 text-xs text-slate-400 leading-relaxed">
+  Sonuçlar yalnızca sunucu belleğinde, sınırlı süreyle tutulur. Veritabanı yoktur,
+  diske hiçbir kişisel veri yazılmaz. Veri kaynağı bağlanmamıştır — gerekçe ve
+  alternatifler için <code class="text-slate-500">RAPOR.md</code>.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mb-8">
+  <h1 class="text-2xl font-semibold text-slate-900 mb-2">Arama kriterleri</h1>
+  <p class="text-sm text-slate-500 max-w-2xl">
+    Kriterleri girin; motor adayları normalize eder, tekilleştirir, ağırlıklı olarak
+    puanlar ve sıralar. Her puanın kriter bazlı gerekçesi aday detayında görünür.
+  </p>
+</div>
+
+{% if not badge.ready %}
+<div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+  <strong class="font-medium">Veri kaynağı bağlı değil.</strong>
+  {{ badge.message }}
+</div>
+{% endif %}
+
+<form method="post" action="/search" class="bg-white rounded-xl border border-slate-200 p-6 space-y-6">
+
+  <div>
+    <label class="block text-sm font-medium text-slate-700 mb-1.5">Pozisyon</label>
+    <input name="position" placeholder="Senior Java Developer"
+           class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-5">
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-1.5">
+        Zorunlu yetenekler
+        <span class="font-normal text-slate-400">— virgülle ayırın</span>
+      </label>
+      <input name="must_have" placeholder="Java, Spring Boot"
+             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-1.5">
+        Tercih edilen yetenekler
+      </label>
+      <input name="nice_to_have" placeholder="Kubernetes, AWS"
+             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-4 gap-5">
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-1.5">Min. tecrübe</label>
+      <input name="min_years" type="number" step="0.5" min="0" placeholder="5"
+             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-slate-700 mb-1.5">Maks. tecrübe</label>
+      <input name="max_years" type="number" step="0.5" min="0" placeholder="10"
+             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
+    </div>
+    <div class="md:col-span-2">
+      <label class="block text-sm font-medium text-slate-700 mb-1.5">Lokasyon</label>
+      <input name="locations" placeholder="Istanbul, Ankara"
+             class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-6 pt-1">
+    <label class="flex items-center gap-2 text-sm text-slate-700">
+      <input type="checkbox" name="remote_ok" value="true" class="rounded border-slate-300">
+      Uzaktan çalışma kabul
+    </label>
+    <label class="flex items-center gap-2 text-sm text-slate-700">
+      <input type="checkbox" name="strict" value="true" class="rounded border-slate-300">
+      Zorunlu yeteneği eksik olanı ele
+    </label>
+    <label class="flex items-center gap-2 text-sm text-slate-700 ml-auto">
+      <span>Sonuç limiti</span>
+      <input name="limit" type="number" min="1" max="500" value="50"
+             class="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-sm">
+    </label>
+  </div>
+
+  <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+    <p class="text-xs text-slate-400">
+      Ağırlıklar: pozisyon {{ defaults.position|int }} · zorunlu {{ defaults.must_have|int }} ·
+      tercih {{ defaults.nice_to_have|int }} · tecrübe {{ defaults.experience|int }} ·
+      lokasyon {{ defaults.location|int }}
+    </p>
+    <button type="submit"
+            class="rounded-lg bg-slate-900 text-white text-sm font-medium px-5 py-2.5 hover:bg-slate-700 transition">
+      Ara
+    </button>
+  </div>
+</form>
+
+{% endblock %}

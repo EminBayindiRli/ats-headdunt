@@ -1,0 +1,88 @@
+# Ham kayit alanlarini Candidate modeline eslestirir.
+#
+# Neden dosyada? Cunku her veri kaynagi alanlari farkli isimlendirir.
+# Kaynak degistiginde bu dosya guncellenir, Python koduna dokunulmaz.
+#
+# Her hedef alan icin aday yol listesi verilir; ilk DOLU olan kazanir.
+# Nokta ile ic ice alanlara inilir:  "profile.firstName"
+# Artı ile birden fazla alan birlestirilir:  "profile.firstName + profile.lastName"
+# Koseli parantez liste elemanina erisir:  "positions[0].title"
+
+external_id:
+  - id
+  - publicIdentifier
+  - profileId
+  - urn
+
+full_name:
+  - fullName
+  - name
+  - firstName + lastName
+  - profile.firstName + profile.lastName
+
+headline:
+  - headline
+  - occupation
+  - summary
+
+current_title:
+  - currentTitle
+  - jobTitle
+  - positions[0].title
+  - experience[0].title
+
+current_company:
+  - currentCompany
+  - companyName
+  - positions[0].companyName
+  - experience[0].company
+
+location_raw:
+  - location
+  - locationName
+  - addressWithCountry
+  - geoRegion
+
+profile_url:
+  - profileUrl
+  - publicProfileUrl
+  - url
+  - linkedinUrl
+
+# Liste bekleyen alanlar. Kaynak virgullu tek string dondururse de calisir.
+skills:
+  - skills
+  - skillsList
+  - topSkills
+
+languages:
+  - languages
+  - languageList
+
+education:
+  - education
+  - schools
+  - educations
+
+# Tecrube yili. Dogrudan sayi gelirse kullanilir; gelmezse
+# normalize.py is gecmisi tarihlerinden hesaplamayi dener.
+years_experience:
+  - yearsOfExperience
+  - totalExperienceYears
+  - experienceYears
+
+# Tecrube yili hesabi icin is gecmisi listesi ve tarih alanlari.
+experience_list:
+  - positions
+  - experience
+  - experiences
+
+experience_date_fields:
+  start:
+    - startDate
+    - starts_at
+    - dateRange.start
+  end:
+    - endDate
+    - ends_at
+    - dateRange.end

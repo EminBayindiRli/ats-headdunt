@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Kaynak bağlı değil{% endblock %}
+{% block content %}
+
+<div class="max-w-2xl">
+  <h1 class="text-2xl font-semibold text-slate-900 mb-3">Veri kaynağı bağlı değil</h1>
+
+  <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 whitespace-pre-line mb-6">{{ message }}</div>
+
+  <div class="bg-white rounded-xl border border-slate-200 p-6 text-sm text-slate-600 leading-relaxed space-y-3">
+    <p>
+      Bu bilinçli bir tasarım kararıdır. Eşleştirme motoru — normalize, tekilleştirme,
+      ağırlıklı skorlama, sıralama — tamamen hazırdır ve çalışır durumdadır.
+      Aday verisinin <em>nereden</em> geleceği ise teknik değil hukuki bir karardır
+      ve bu repoda hiçbir sağlayıcıya bağlantı kurulmamıştır.
+    </p>
+    <p>
+      Motoru çalıştırmak için elinizdeki aday kayıtlarını bir JSON veya CSV dosyasına
+      koyup <code class="px-1 py-0.5 rounded bg-slate-100 text-slate-700">SOURCE_FILE</code>
+      ile gösterin. Alan adları farklıysa
+      <code class="px-1 py-0.5 rounded bg-slate-100 text-slate-700">config/mapping.yaml</code>
+      dosyasını düzenlemek yeterlidir; Python koduna dokunmanız gerekmez.
+    </p>
+    <p class="text-slate-500">
+      Gerekçe, hukuki analiz ve veri kaynağı alternatifleri için
+      <code class="px-1 py-0.5 rounded bg-slate-100 text-slate-700">RAPOR.md</code>.
+    </p>
+  </div>
+
+  <a href="/" class="inline-block mt-6 text-sm rounded-lg border border-slate-300 px-4 py-2 hover:bg-white transition">
+    Geri dön
+  </a>
+</div>
+
+{% endblock %}

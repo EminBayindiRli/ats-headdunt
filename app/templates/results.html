@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Sonuçlar — Aday Eşleştirme Motoru{% endblock %}
+{% block content %}
+
+{% set s = result.stats %}
+
+<div class="flex items-start justify-between gap-4 flex-wrap mb-6">
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-900 mb-1">
+      {{ result.criteria.position or "Tüm adaylar" }}
+    </h1>
+    <p class="text-sm text-slate-500">
+      {{ s.returned }} aday listeleniyor · {{ s.duration_ms }} ms
+    </p>
+  </div>
+  <a href="/" class="text-sm rounded-lg border border-slate-300 px-4 py-2 hover:bg-white transition">
+    Yeni arama
+  </a>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+  {% for label, value in [
+      ("Okunan", s.fetched), ("Tekilleştirme sonrası", s.after_dedup),
+      ("Birleştirilen", s.merged), ("Elenen", s.eliminated),
+      ("Listelenen", s.returned)] %}
+  <div class="bg-white rounded-lg border border-slate-200 px-4 py-3">
+    <div class="text-xl font-semibold text-slate-900">{{ value }}</div>
+    <div class="text-xs text-slate-500 mt-0.5">{{ label }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if not result.candidates %}
+  <div class="bg-white rounded-xl border border-slate-200 p-10 text-center">
+    <p class="text-slate-600 mb-1">Kriterlere uyan aday bulunamadı.</p>
+    <p class="text-sm text-slate-400">
+      Kriterleri gevşetmeyi veya "eleme" seçeneğini kapatmayı deneyin.
+    </p>
+  </div>
+{% else %}
+  <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr class="text-left text-xs uppercase tracking-wide text-slate-500">
+            <th class="px-4 py-3 font-medium w-24">Skor</th>
+            <th class="px-4 py-3 font-medium">Aday</th>
+            <th class="px-4 py-3 font-medium">Ünvan</th>
+            <th class="px-4 py-3 font-medium">Şirket</th>
+            <th class="px-4 py-3 font-medium">Lokasyon</th>
+            <th class="px-4 py-3 font-medium text-right">Tecrübe</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+        {% for item in result.candidates %}
+          {% set c = item.candidate %}
+          <tr class="hover:bg-slate-50 cursor-pointer"
+              onclick="location.href='/results/{{ result.id }}/{{ c.identity_key }}'">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-slate-900 tabular-nums w-9">{{ item.score }}</span>
+                <div class="h-1.5 w-12 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full bg-slate-900" style="width: {{ item.score }}%"></div>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3 font-medium text-slate-900">{{ c.full_name }}</td>
+            <td class="px-4 py-3 text-slate-600">{{ c.current_title or c.headline or "—" }}</td>
+            <td class="px-4 py-3 text-slate-600">{{ c.current_company or "—" }}</td>
+            <td class="px-4 py-3 text-slate-600">{{ c.location_raw or "—" }}</td>
+            <td class="px-4 py-3 text-slate-600 text-right tabular-nums">
+              {{ c.years_experience if c.years_experience is not none else "—" }}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="text-xs text-slate-400 mt-4">
+    Bir satıra tıklayarak skorun kriter bazlı gerekçesini görebilirsiniz.
+  </p>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sonuç bulunamadı{% endblock %}
+{% block content %}
+
+<div class="max-w-xl">
+  <h1 class="text-2xl font-semibold text-slate-900 mb-3">Sonuç bulunamadı</h1>
+  <p class="text-slate-600 mb-2">
+    Aradığınız sonuç bellekte yok — süresi dolmuş veya sunucu yeniden başlatılmış olabilir.
+  </p>
+  <p class="text-sm text-slate-400 mb-6">
+    Veritabanı olmadığı için sonuçlar kalıcı değildir; bu beklenen davranıştır.
+  </p>
+  <a href="/" class="inline-block text-sm rounded-lg bg-slate-900 text-white px-5 py-2.5 hover:bg-slate-700 transition">
+    Yeni arama yap
+  </a>
+</div>
+
+{% endblock %}
