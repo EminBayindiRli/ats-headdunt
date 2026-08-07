@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aday Eşleştirme Motoru — Sunum</title>
+<style>
+  :root{
+    --ink:#111C2E; --ink2:#1A2942; --navy:#1E3A5F; --teal:#2E9E8F; --teal-d:#1B5F56;
+    --amber:#C2703D; --red:#9E3B31; --tint:#F1F4F7; --muted:#6B7684;
+    --line:#DFE5EB; --ice:#CADCFC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:#0A111C;color:#22303F;overflow:hidden;
+  }
+
+  .deck{position:relative;width:100vw;height:100vh}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:5.5vh 6vw;background:#fff;
+  }
+  .slide.on{display:flex;animation:in .38s cubic-bezier(.2,.7,.3,1)}
+  @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .slide.dark{
+    background:
+      radial-gradient(1100px 600px at 85% -5%, rgba(46,158,143,.16), transparent 60%),
+      linear-gradient(160deg, var(--ink) 0%, var(--ink2) 100%);
+    color:#fff;
+  }
+
+  .kicker{
+    font-size:.76rem;font-weight:700;letter-spacing:.2em;
+    color:var(--teal);text-transform:uppercase;margin-bottom:.7rem;
+  }
+  h1{font-size:clamp(2.1rem,4.6vw,3.6rem);line-height:1.1;font-weight:700;color:var(--navy);letter-spacing:-.01em}
+  .dark h1{color:#fff}
+  h2{font-size:clamp(1.35rem,2.5vw,2.05rem);font-weight:700;color:var(--navy);margin-bottom:1.5rem;line-height:1.2}
+  .dark h2{color:#fff}
+  .sub{font-size:clamp(.95rem,1.45vw,1.2rem);color:var(--muted);margin-top:1rem;line-height:1.55}
+  .dark .sub{color:var(--ice)}
+  p{font-size:clamp(.86rem,1.1vw,1.02rem);line-height:1.6}
+
+  .body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+
+  /* ---------- akış diyagramı ---------- */
+  .flow{display:flex;align-items:stretch;gap:.45vw}
+  .node{
+    flex:1;background:var(--tint);border:1px solid var(--line);border-radius:12px;
+    padding:1.1rem .7rem;text-align:center;min-width:0;
+  }
+  .node b{display:block;font-size:clamp(.78rem,1.02vw,.98rem);color:var(--navy);margin-bottom:.3rem}
+  .node span{display:block;font-size:clamp(.64rem,.78vw,.78rem);color:var(--muted);line-height:1.35}
+  .node.hl{background:#EAF6F4;border:2px solid var(--teal)}
+  .node.hl b,.node.hl span{color:var(--teal-d)}
+  .arrow{align-self:center;color:#AAB4BF;font-size:1rem;flex:0 0 auto}
+
+  /* ---------- kart ızgarası ---------- */
+  .grid{display:grid;gap:1.1rem}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:1fr 1fr}
+  .card{
+    background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:1.35rem;
+  }
+  .card h3{font-size:clamp(.95rem,1.3vw,1.18rem);color:var(--navy);margin-bottom:.45rem}
+  .card p{color:#22303F;font-size:clamp(.8rem,1vw,.94rem)}
+  .card.good{background:#EAF6F4;border-color:#B8E0D8}
+  .card.good h3{color:var(--teal-d)}
+
+  .ic{
+    width:2.1rem;height:2.1rem;border-radius:50%;background:var(--teal);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:700;
+    margin-bottom:.75rem;flex:0 0 auto;
+  }
+  .ic.n{background:var(--navy)}
+
+  /* ---------- tablo ---------- */
+  table{width:100%;border-collapse:collapse;font-size:clamp(.76rem,1.02vw,.98rem)}
+  th{background:var(--navy);color:#fff;text-align:left;padding:.7rem .9rem;font-weight:600}
+  td{padding:.62rem .9rem;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:none}
+  .ok{color:var(--teal);font-weight:700}
+  .no{color:var(--red);font-weight:700}
+  .mid{color:var(--amber);font-weight:700}
+  tr.pick td{background:#EAF6F4;font-weight:700}
+  td.r{text-align:right;font-variant-numeric:tabular-nums}
+
+  /* ---------- liste ---------- */
+  ul{list-style:none}
+  li{position:relative;padding-left:1.55rem;margin-bottom:.8rem;font-size:clamp(.86rem,1.12vw,1.02rem);line-height:1.5}
+  li::before{content:"";position:absolute;left:0;top:.5em;width:.48rem;height:.48rem;border-radius:50%;background:var(--teal)}
+  .dark li{color:var(--ice)}
+  .dark li b{color:#fff}
+
+  /* ---------- ATS şeması ---------- */
+  .ats{display:flex;align-items:center;justify-content:center;gap:1.4vw}
+  .box{
+    background:var(--tint);border:1px solid var(--line);border-radius:14px;
+    padding:1.35rem 1.5rem;text-align:center;flex:1;max-width:24vw;
+  }
+  .box.core{background:#EAF6F4;border:2px solid var(--teal)}
+  .box b{display:block;font-size:clamp(.9rem,1.25vw,1.1rem);color:var(--navy);margin-bottom:.35rem}
+  .box.core b{color:var(--teal-d)}
+  .box span{font-size:clamp(.7rem,.88vw,.83rem);color:var(--muted);line-height:1.4}
+  .box.core span{color:var(--teal-d)}
+  .link{color:var(--teal);font-size:1.3rem;font-weight:700;flex:0 0 auto}
+
+  /* ---------- ekran maketi ---------- */
+  .screen{
+    display:flex;gap:1rem;background:var(--tint);border:1px solid var(--line);
+    border-radius:14px;padding:1rem;height:100%;min-height:0;
+  }
+  .pane{background:#fff;border:1px solid var(--line);border-radius:10px;padding:.85rem;display:flex;flex-direction:column;gap:.5rem}
+  .pane.form{flex:0 0 30%}
+  .pane.list{flex:1;min-width:0}
+  .lbl{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.09em}
+  .field{height:1.5rem;background:var(--tint);border:1px solid var(--line);border-radius:5px}
+  .btn{margin-top:auto;height:1.8rem;background:var(--navy);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.68rem;font-weight:600}
+  .row{display:flex;align-items:center;gap:.55rem;padding:.42rem .2rem;border-bottom:1px solid #F0F3F6}
+  .row:last-child{border-bottom:none}
+  .sc{font-size:.78rem;font-weight:700;color:var(--navy);width:2.1rem;font-variant-numeric:tabular-nums}
+  .track{flex:0 0 3.4rem;height:.35rem;background:var(--tint);border-radius:3px;overflow:hidden}
+  .fill{height:100%;background:var(--teal)}
+  .nm{flex:1;height:.55rem;background:#EDF1F5;border-radius:3px}
+  .nm.w70{max-width:70%}.nm.w55{max-width:55%}.nm.w62{max-width:62%}.nm.w48{max-width:48%}
+
+  /* ---------- zaman çizelgesi ---------- */
+  .steps{display:flex;gap:.7rem}
+  .step{flex:1;background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:1rem .85rem}
+  .step .n{width:1.6rem;height:1.6rem;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;margin-bottom:.55rem}
+  .step b{display:block;font-size:clamp(.76rem,.98vw,.92rem);color:var(--navy);margin-bottom:.25rem;line-height:1.25}
+  .step span{font-size:clamp(.64rem,.8vw,.76rem);color:var(--muted);line-height:1.35}
+
+  .tag{
+    display:inline-block;padding:.24rem .7rem;border-radius:999px;
+    font-size:.68rem;font-weight:700;letter-spacing:.04em;
+  }
+  .tag.now{background:var(--teal);color:#fff}
+  .tag.later{background:#E3E9EF;color:var(--navy)}
+
+  .note{
+    margin-top:1.4rem;background:var(--tint);border-radius:11px;padding:1rem 1.2rem;
+    font-size:clamp(.78rem,.98vw,.92rem);color:#22303F;line-height:1.55
+  }
+  .note.good{background:#EAF6F4;color:var(--teal-d)}
+
+  .stat{display:flex;gap:2.5rem;margin-top:1.6rem}
+  .stat div{text-align:left}
+  .stat .n{font-size:clamp(1.6rem,3vw,2.5rem);font-weight:700;color:var(--teal);line-height:1}
+  .stat .l{font-size:.78rem;color:var(--ice);margin-top:.35rem}
+
+  /* ---------- gezinme ---------- */
+  .nav{position:fixed;bottom:2vh;right:3vw;display:flex;align-items:center;gap:1rem;font-size:.78rem;color:var(--muted);z-index:10}
+  body.on-dark .nav{color:var(--ice)}
+  .nav button{border:1px solid var(--line);background:#fff;color:var(--navy);width:2rem;height:2rem;border-radius:6px;cursor:pointer;font-size:.9rem}
+  .nav button:hover{background:var(--tint)}
+  body.on-dark .nav button{background:#24344F;border-color:#3A4E6E;color:#fff}
+  body.on-dark .nav button:hover{background:#2E4162}
+  .count{font-variant-numeric:tabular-nums}
+  .bar{position:fixed;top:0;left:0;height:3px;background:var(--teal);transition:width .28s;z-index:10}
+
+  @media print{
+    body{overflow:visible;background:#fff}
+    .slide{display:flex!important;position:relative;height:100vh;page-break-after:always;animation:none}
+    .nav,.bar{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar" id="bar"></div>
+<div class="deck" id="deck">
+
+  <!-- 1 · KAPAK -->
+  <section class="slide dark on">
+    <div class="body">
+      <div class="kicker">Ürün Sunumu</div>
+      <h1>Aday Eşleştirme<br>Motoru</h1>
+      <p class="sub">Kriterlere göre adayları değerlendiren, puanlayan ve sıralayan<br>karar destek sistemi — ATS'e entegre çalışır</p>
+      <div class="stat">
+        <div><div class="n">5</div><div class="l">değerlendirme kriteri</div></div>
+        <div><div class="n">%100</div><div class="l">şeffaf puanlama</div></div>
+        <div><div class="n">0</div><div class="l">manuel eleme adımı</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · NE YAPIYOR -->
+  <section class="slide">
+    <div class="kicker">Ürün</div>
+    <h2>Ne yapıyor</h2>
+    <div class="body">
+      <div class="flow">
+        <div class="node"><b>Kriterler</b><span>pozisyon, yetenek<br>tecrübe, lokasyon</span></div>
+        <div class="arrow">▶</div>
+        <div class="node"><b>Normalize</b><span>unvan ve yetenek<br>standartlaştırma</span></div>
+        <div class="arrow">▶</div>
+        <div class="node"><b>Tekilleştir</b><span>aynı adayı<br>birleştir</span></div>
+        <div class="arrow">▶</div>
+        <div class="node"><b>Skorla</b><span>ağırlıklı puan<br>+ gerekçe</span></div>
+        <div class="arrow">▶</div>
+        <div class="node hl"><b>Sıralı liste</b><span>en uygun aday<br>en üstte</span></div>
+      </div>
+      <div class="note">
+        Ekip kriterleri girer, sistem yüzlerce adayı saniyeler içinde değerlendirip sıralar.
+        Elle tarama yerine objektif, tekrarlanabilir ve savunulabilir bir puanlama.
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · YETENEKLER -->
+  <section class="slide">
+    <div class="kicker">Ürün</div>
+    <h2>Neler yapabiliyor</h2>
+    <div class="body">
+      <div class="grid g3">
+        <div class="card">
+          <div class="ic n">◆</div>
+          <h3>Akıllı normalizasyon</h3>
+          <p>Farklı yazılmış aynı unvan ve yetenekleri tek çatı altında toplar. “Sr. SWE” ile “Senior Software Engineer” aynı şey olarak görülür.</p>
+        </div>
+        <div class="card">
+          <div class="ic n">◆</div>
+          <h3>Mükerrer kayıt temizliği</h3>
+          <p>Aynı aday farklı kanallardan gelse bile tek kayda iner; eksik bilgiler diğer kayıttan tamamlanır.</p>
+        </div>
+        <div class="card">
+          <div class="ic n">◆</div>
+          <h3>Doğru tecrübe hesabı</h3>
+          <p>İş geçmişindeki çakışan dönemleri birleştirir. Şişirilmiş tecrübe yılı üretmez.</p>
+        </div>
+        <div class="card">
+          <div class="ic">◆</div>
+          <h3>Ağırlıklı puanlama</h3>
+          <p>Beş kriter, ayarlanabilir ağırlıklarla. Ekip hangi kriterin daha önemli olduğuna kendi karar verir.</p>
+        </div>
+        <div class="card">
+          <div class="ic">◆</div>
+          <h3>Gerekçeli sonuç</h3>
+          <p>Her puanın kırılımı görünür. “Bu aday neden 92,5 aldı?” sorusunun cevabı ekranda.</p>
+        </div>
+        <div class="card">
+          <div class="ic">◆</div>
+          <h3>Katı filtreleme</h3>
+          <p>Zorunlu yeteneği olmayan adayları tamamen eleme seçeneği. Uzun listeler anında daralır.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · NORMALİZE -->
+  <section class="slide">
+    <div class="kicker">Motor</div>
+    <h2>Gelen veriyi temizler</h2>
+    <div class="body">
+      <table>
+        <tr><th>Ham veri</th><th>Sistem ne yapıyor</th><th>Sonuç</th></tr>
+        <tr><td>“Sr. SWE”</td><td>Kısaltmaları açar</td><td>Senior Software Engineer</td></tr>
+        <tr><td>“reactjs” · “React.js”</td><td>Yazımları birleştirir</td><td>React</td></tr>
+        <tr><td>“k8s”</td><td>Takma adları tanır</td><td>Kubernetes</td></tr>
+        <tr><td>İş geçmişi tarihleri</td><td>Çakışan dönemleri birleştirir</td><td>9,6 yıl tecrübe</td></tr>
+      </table>
+      <div class="note">
+        Son satır kritik: aynı anda iki pozisyonda görünen bir aday, basit toplamayla
+        15 yıl tecrübeli görünür. Sistem bunu doğru hesaplar — yanlış aday üste çıkmaz.
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · SKORLAMA -->
+  <section class="slide">
+    <div class="kicker">Motor</div>
+    <h2>Her puanın gerekçesi görünür</h2>
+    <div class="body">
+      <table>
+        <tr><th>Kriter</th><th class="r">Puan</th><th>Gerekçe</th></tr>
+        <tr><td>Pozisyon</td><td class="r">25 / 25</td><td>Senior Java Developer — tam eşleşme</td></tr>
+        <tr><td>Zorunlu yetenekler</td><td class="r">40 / 40</td><td>Java, Spring Boot — ikisi de var</td></tr>
+        <tr><td>Tercih edilen</td><td class="r">7,5 / 15</td><td>Kubernetes var, AWS yok</td></tr>
+        <tr><td>Tecrübe</td><td class="r">12 / 12</td><td>9,6 yıl — aralık içinde</td></tr>
+        <tr><td>Lokasyon</td><td class="r">8 / 8</td><td>Istanbul — tam eşleşme</td></tr>
+        <tr class="pick"><td>Toplam</td><td class="r">92,5</td><td></td></tr>
+      </table>
+      <div class="note good">
+        Kara kutu değil. İşe alım uzmanı neden bu adayın üstte olduğunu görür ve
+        gerekirse ağırlıkları kendi önceliğine göre değiştirir.
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · EKRAN -->
+  <section class="slide">
+    <div class="kicker">Ürün</div>
+    <h2>Kullanımı basit</h2>
+    <div class="body">
+      <div class="screen">
+        <div class="pane form">
+          <div class="lbl">Pozisyon</div><div class="field"></div>
+          <div class="lbl">Zorunlu yetenekler</div><div class="field"></div>
+          <div class="lbl">Tercih edilen</div><div class="field"></div>
+          <div class="lbl">Tecrübe · Lokasyon</div><div class="field"></div>
+          <div class="btn">Ara</div>
+        </div>
+        <div class="pane list">
+          <div class="lbl">Sonuçlar — skora göre sıralı</div>
+          <div class="row"><span class="sc">92</span><div class="track"><div class="fill" style="width:92%"></div></div><div class="nm w70"></div></div>
+          <div class="row"><span class="sc">84</span><div class="track"><div class="fill" style="width:84%"></div></div><div class="nm w55"></div></div>
+          <div class="row"><span class="sc">71</span><div class="track"><div class="fill" style="width:71%"></div></div><div class="nm w62"></div></div>
+          <div class="row"><span class="sc">64</span><div class="track"><div class="fill" style="width:64%"></div></div><div class="nm w48"></div></div>
+          <div class="row"><span class="sc">58</span><div class="track"><div class="fill" style="width:58%"></div></div><div class="nm w70"></div></div>
+          <div class="row"><span class="sc">41</span><div class="track"><div class="fill" style="width:41%"></div></div><div class="nm w55"></div></div>
+        </div>
+      </div>
+      <div class="note">
+        Tek ekran: solda kriterler, sağda sıralı sonuçlar. Bir satıra tıklandığında
+        adayın detayı ve puan kırılımı açılır. Eğitim gerektirmeyen bir akış.
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · ATS -->
+  <section class="slide">
+    <div class="kicker">Entegrasyon</div>
+    <h2>ATS'e bağlanır</h2>
+    <div class="body">
+      <div class="ats">
+        <div class="box"><b>Aday kaynağı</b><span>LinkedIn Recruiter<br>kariyer sitesi, referans</span></div>
+        <div class="link">▶</div>
+        <div class="box core"><b>Eşleştirme Motoru</b><span>normalize · tekilleştir<br>skorla · sırala</span></div>
+        <div class="link">▶</div>
+        <div class="box"><b>ATS</b><span>aday havuzu<br>süreç takibi</span></div>
+      </div>
+      <div class="note">
+        Motor bağımsız bir ürün değil, ATS'in içinde çalışan bir değerlendirme katmanı.
+        Skorlanan adaylar doğrudan aday havuzuna ve süreç takibine akar.
+        Aday kaynağı takılabilir: hangi kanal seçilirse tek bir adaptör yazılır.
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · VERİ KAYNAĞI -->
+  <section class="slide">
+    <div class="kicker">Veri kaynağı</div>
+    <h2>Aday verisi nereden gelecek</h2>
+    <div class="body">
+      <table>
+        <tr><th>Yöntem</th><th>Hukuki durum</th><th>Sürdürülebilirlik</th></tr>
+        <tr><td>Scraping</td><td class="no">Savunulamaz</td><td>Her arayüz değişiminde kırılır</td></tr>
+        <tr><td>Üçüncü taraf sağlayıcı</td><td class="mid">Yüksek risk</td><td>Sorumluluk yine bizde kalır</td></tr>
+        <tr class="pick"><td>LinkedIn ile resmi anlaşma</td><td class="ok">Temiz</td><td>Kalıcı ve öngörülebilir</td></tr>
+      </table>
+      <div class="note">
+        Scraping ve üçüncü taraf sağlayıcılar kullanım koşullarını ihlal ediyor.
+        Veriyi kim sağlarsa sağlasın, KVKK karşısında veri sorumlusu biz oluyoruz —
+        aracı kullanmak bu sorumluluğu devretmiyor.
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · ÖNERİ -->
+  <section class="slide dark">
+    <div class="kicker">Öneri</div>
+    <h2>LinkedIn ile resmi anlaşma</h2>
+    <div class="body">
+      <ul>
+        <li><b>Hukuken temiz.</b> Veri, lisanslı ürünün kendi koşulları içinde alınır. Kullanım koşulu ihlali ve ihtarname riski yok.</li>
+        <li><b>Kurumsal olarak savunulabilir.</b> “LinkedIn ile sözleşmemiz var” demek, “üçüncü taraftan aldık” demekten tamamen farklı bir pozisyon.</li>
+        <li><b>Sürdürülebilir.</b> Scraping her arayüz değişiminde kırılır ve hesap kapatma riski taşır. Resmi ilişki kalıcıdır.</li>
+        <li><b>Veri kalitesi yüksek.</b> Kaynağından, eksiksiz ve güncel gelir. Temizleme yükü azalır.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10 · RSC NE GETİRİR -->
+  <section class="slide">
+    <div class="kicker">Nasıl yapılır</div>
+    <h2>Recruiter System Connect</h2>
+    <div class="body">
+      <div class="ats" style="margin-bottom:1.6rem">
+        <div class="box"><b>LinkedIn</b><span>aday havuzu</span></div>
+        <div class="link">◀▶</div>
+        <div class="box core"><b>RSC</b><span>resmi entegrasyon<br>çift yönlü akış</span></div>
+        <div class="link">◀▶</div>
+        <div class="box"><b>ATS + Motor</b><span>skorlama<br>süreç takibi</span></div>
+      </div>
+      <div class="grid g3">
+        <div class="card good">
+          <div class="ic">◆</div>
+          <h3>Otomatik veri akışı</h3>
+          <p>Aday bilgisi LinkedIn ile ATS arasında çift yönlü akar. Elle aktarım adımı tamamen kalkar.</p>
+        </div>
+        <div class="card">
+          <div class="ic n">◆</div>
+          <h3>Tek ekranda çalışma</h3>
+          <p>Ekip sistem değiştirmez. Aday bilgisi ATS'ten çıkmadan görünür ve işlenir.</p>
+        </div>
+        <div class="card">
+          <div class="ic n">◆</div>
+          <h3>Güncel ve eksiksiz veri</h3>
+          <p>Veri kaynağından gelir. Temizleme yükü azalır, skorlama daha isabetli olur.</p>
+        </div>
+      </div>
+      <div class="note good">
+        LinkedIn Talent Solutions partnerliği gerektirir; tüzel kişi şartı vardır.
+        Başvuru ve onay dahil öngörülen süre <b>3–6 ay</b>.
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · RSC SÜRECİ -->
+  <section class="slide">
+    <div class="kicker">Nasıl yapılır</div>
+    <h2>RSC entegrasyon süreci</h2>
+    <div class="body">
+      <div class="steps">
+        <div class="step">
+          <div class="n">1</div>
+          <b>Partner başvurusu</b>
+          <span>Talent Solutions partner formu doldurulur. Tüzel kişi şartı aranır.</span>
+        </div>
+        <div class="step">
+          <div class="n">2</div>
+          <b>Business Development</b>
+          <span>LinkedIn tarafından atanan temsilciyle görüşme ve onboarding formu.</span>
+        </div>
+        <div class="step">
+          <div class="n">3</div>
+          <b>API sözleşmesi</b>
+          <span>Veri kullanım kısıtlarını içeren sözleşme imzalanır.</span>
+        </div>
+        <div class="step">
+          <div class="n">4</div>
+          <b>Geliştirme</b>
+          <span>Test ve üretim için ayrı uygulamalar açılır, OAuth kurulur.</span>
+        </div>
+        <div class="step">
+          <div class="n">5</div>
+          <b>Onay ve yayın</b>
+          <span>LinkedIn incelemesi sonrası üretim erişimi açılır.</span>
+        </div>
+      </div>
+      <div class="note">
+        Kabul oranı düşük olduğu için başvuru dosyasının güçlü hazırlanması belirleyici.
+        adesso'nun kurumsal yapısı ve mevcut ATS ürünü bu dosyayı destekleyen en güçlü iki unsur.
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" aria-label="Önceki">‹</button>
+  <span class="count"><span id="cur">1</span> / <span id="tot">11</span></span>
+  <button id="next" aria-label="Sonraki">›</button>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  const cur = document.getElementById('cur');
+  const bar = document.getElementById('bar');
+  document.getElementById('tot').textContent = slides.length;
+
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    cur.textContent = i + 1;
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    document.body.classList.toggle('on-dark', slides[i].classList.contains('dark'));
+  }
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+    if (e.key === 'f') document.documentElement.requestFullscreen?.();
+  });
+  show(0);
+</script>
+
+</body>
+</html>
